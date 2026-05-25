@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>馨枫青协 · 志愿者活力抽取器（稳定版）</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fef9e7 0%, #fff4e6 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .wave-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .wave-bg svg {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            align-items: flex-start;
+        }
+
+        .sidebar {
+            flex: 1.2;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+            padding: 24px;
+            transition: all 0.3s ease;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            border: 1px solid rgba(243, 156, 18, 0.3);
+        }
+
+        .main-content {
+            flex: 2.5;
+            min-width: 300px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            padding-right: 4px;
+        }
+
+        .main-content::-webkit-scrollbar, .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .main-content::-webkit-scrollbar-track, .sidebar::-webkit-scrollbar-track {
+            background: #f1e5d0;
+            border-radius: 10px;
+        }
+        .main-content::-webkit-scrollbar-thumb, .sidebar::-webkit-scrollbar-thumb {
+            background: #f39c12;
+            border-radius: 10px;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #ffb347, #ff8c1a);
+            border-radius: 48px;
+            padding: 32px 28px;
+            margin-bottom: 28px;
+            color: white;
+            box-shadow: 0 20px 30px -10px rgba(230, 126, 34, 0.4);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: "🍁✨";
+            font-size: 140px;
+            position: absolute;
+            right: -20px;
+            bottom: -40px;
+            opacity: 0.2;
+            pointer-events: none;
+            animation: floatIcon 6s infinite ease-in-out;
+        }
+        @keyframes floatIcon {
+            0% { transform: translateY(0px) rotate(0deg);}
+            50% { transform: translateY(-15px) rotate(8deg);}
+            100% { transform: translateY(0px) rotate(0deg);}
+        }
+        .hero-title {
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .hero-sub {
+            margin-top: 12px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .hero-tag {
+            background: rgba(255,255,240,0.25);
+            border-radius: 50px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 32px;
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08);
+            padding: 28px;
+            margin-bottom: 28px;
+            transition: transform 0.2s;
+            border: 1px solid #ffefcf;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e67e22, #f1c40f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+            border-left: 6px solid #f39c12;
+            padding-left: 16px;
+        }
+
+        label {
+            font-weight: 600;
+            margin: 16px 0 6px 0;
+            display: block;
+            color: #5e3a1c;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 28px;
+            border: 1.5px solid #ffe1b3;
+            background: #fffbf5;
+            font-size: 0.9rem;
+        }
+        input:focus, textarea:focus {
+            border-color: #f39c12;
+            box-shadow: 0 0 0 3px rgba(243,156,18,0.2);
+            outline: none;
+        }
+        button {
+            background: #f39c12;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 16px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        button.primary {
+            background: linear-gradient(95deg, #e67e22, #f39c12);
+            box-shadow: 0 8px 18px rgba(230,126,34,0.3);
+        }
+        button.primary:hover {
+            transform: scale(0.97);
+        }
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .leaders-grid, .members-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 20px 0;
+        }
+        .leader-badge {
+            background: #ffecce;
+            padding: 8px 22px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #b45f1b;
+            animation: popIn 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+        .member-badge {
+            background: #e1f5e8;
+            padding: 8px 22px;
+            border-radius: 60px;
+            color: #2c6e2c;
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .celebrate-glow {
+            animation: glowPulse 0.6s ease-out, shakeWin 0.4s ease-in-out;
+        }
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 0 0 rgba(243,156,18,0.7);}
+            70% { box-shadow: 0 0 0 20px rgba(243,156,18,0);}
+        }
+        @keyframes shakeWin {
+            0% { transform: translateX(0);}
+            25% { transform: translateX(-4px);}
+            75% { transform: translateX(4px);}
+            100% { transform: translateX(0);}
+        }
+        .result-card-animate {
+            animation: slideUpFade 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .error-msg, .success-msg {
+            border-radius: 40px;
+            padding: 10px 18px;
+            margin-top: 12px;
+        }
+        .error-msg { background: #ffe6e5; color: #c0392b; }
+        .success-msg { background: #e3f7ec; color: #2e7d32; }
+        .youth-icon {
+            display: flex;
+            gap: 8px;
+            font-size: 1.2rem;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #bb8822;
+            font-size: 0.8rem;
+        }
+        @media (max-width: 800px) {
+            .container { flex-direction: column; }
+            .sidebar { position: static; max-height: none; }
+            .main-content { max-height: none; overflow-y: visible; }
+        }
+    </style>
+</head>
+<body>
+<div class="wave-bg">
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M0,64L80,69C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="#ffdcb5" opacity="0.5"></path>
+    </svg>
+</div>
+<div class="container">
+    <div class="sidebar">
+        <div class="youth-icon" style="justify-content: flex-start;"><i class="fas fa-hands-helping"></i> <i class="fas fa-leaf"></i> <i class="fas fa-user-graduate"></i></div>
+        <h2>📋 活力活动簿</h2>
+        <div class="info-badge" style="background:#fff0dd; border-radius:40px; padding:4px 12px; margin-bottom:16px;"><i class="fas fa-user-check"></i> 发布人：<strong>TcKing</strong> · 馨枫青协</div>
+        <label><i class="fas fa-calendar-alt"></i> 活动名称</label>
+        <input type="text" id="activityName" value="古桥保护志愿服务 · 青年行">
+        <label><i class="fas fa-clock"></i> 活动时间</label>
+        <input type="text" id="activityTime" value="2025年5月25日 14:00 青春广场">
+        <hr style="margin: 20px 0; border-color:#ffe1b3;">
+        <h2>👑 带队骨干池</h2>
+        <textarea id="leadersPool" rows="3">怡宝
+荔枝
+小马叔叔</textarea>
+        <button id="updateLeadersBtn" class="secondary"><i class="fas fa-sync-alt"></i> 更新带队池</button>
+        <h2>👥 志愿者参与池</h2>
+        <textarea id="membersPool" rows="6">猪小明
+张小红
+李思源
+王芳
+赵子涵
+周子衡
+吴欣怡
+郑浩然
+林婉儿
+郭子轩</textarea>
+        <button id="updateMembersBtn" class="secondary"><i class="fas fa-users"></i> 更新志愿者池</button>
+        <h2>🎲 抽取幸运设定</h2>
+        <label><i class="fas fa-crown"></i> 带队人数 (1~3)</label>
+        <input type="number" id="leaderCount" min="1" max="3" value="1">
+        <label><i class="fas fa-user-friends"></i> 志愿者人数 (1~10)</label>
+        <input type="number" id="memberCount" min="1" max="10" value="3">
+        <button id="drawBtn" class="primary"><i class="fas fa-magic"></i> ✨ 青春抽取 ✨</button>
+        <div id="sidebarError"></div>
+        <div class="youth-icon"><i class="fas fa-tree"></i> <i class="fas fa-hand-peace"></i> <i class="fas fa-graduation-cap"></i></div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="hero-section" id="heroSection">
+            <div class="hero-title">
+                <i class="fas fa-seedling"></i> 馨枫青协 · 青年志愿力
+                <span style="font-size:0.8rem; background:#fff2cf; color:#e67e22; border-radius:40px; padding:4px 12px;">大学生志愿者专属</span>
+            </div>
+            <div class="hero-sub">
+                <span class="hero-tag"><i class="fas fa-fire"></i> 热血青春</span>
+                <span class="hero-tag"><i class="fas fa-hand-sparkles"></i> 奉献友爱</span>
+                <span class="hero-tag"><i class="fas fa-people-arrows"></i> 团结互助</span>
+            </div>
+        </div>
+
+        <div class="card" id="resultCard" style="display: none;">
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center;">
+                <h2><i class="fas fa-trophy"></i> 本期志愿小队</h2>
+                <div id="metricsArea" style="background:#fef4e8; border-radius:50px; padding:6px 18px; display:flex; gap:20px;"></div>
+            </div>
+            <div id="activityInfoArea" style="background:#fffaf2; border-radius:28px; padding:14px; margin:18px 0;"></div>
+            <h3><i class="fas fa-crown"></i> 带队骨干 · 荣耀登场</h3>
+            <div id="leadersResult" class="leaders-grid"></div>
+            <h3><i class="fas fa-hand-peace"></i> 被抽中的青年志愿者</h3>
+            <div id="membersResult" class="members-grid"></div>
+            <details style="background:#fcf7f0; border-radius:28px; padding:12px; margin-top:20px;">
+                <summary style="font-weight:bold;"><i class="fas fa-umbrella"></i> 📋 本次未抽中的伙伴</summary>
+                <div id="notDrawnArea" style="margin-top:12px;"></div>
+            </details>
+            <details style="background:#fcf7f0; border-radius:28px; padding:12px; margin-top:16px;">
+                <summary style="font-weight:bold;"><i class="fas fa-copy"></i> 复制志愿通知文案</summary>
+                <div id="announcementText" style="background:#2d2f36; color:#f4e4c1; padding:16px; border-radius:24px; margin:12px 0; white-space:pre-wrap; font-family:monospace;"></div>
+                <button id="copyAnnouncementBtn" style="background:#f39c12; width:auto; padding:8px 24px;"><i class="fas fa-copy"></i> 一键复制文案</button>
+            </details>
+            <button id="clearResultBtn" class="secondary"><i class="fas fa-trash-alt"></i> 清除本次结果</button>
+        </div>
+
+        <div class="card" id="emptyState" style="text-align:center; padding:44px 20px;">
+            <i class="fas fa-hand-sparkles" style="font-size:3rem; color:#f39c12;"></i>
+            <p style="margin-top:16px;">🍁 左侧配置活动与志愿者名单，点击「青春抽取」<br>随机组成活力志愿队伍！</p>
+            <div class="youth-icon"><i class="fas fa-smile-wink"></i> 青年之力 · 即刻行动</div>
+        </div>
+        <footer>馨枫青协 · 大学生志愿活动智能抽取器 | 公平 · 趣味 · 并肩同行</footer>
+    </div>
+</div>
+
+<script>
+    // ---------- 数据 ----------
+    let leadersList = ["怡宝", "荔枝", "小马叔叔"];
+    let membersList = ["猪小明", "张小红", "李思源", "王芳", "赵子涵", "周子衡", "吴欣怡", "郑浩然", "林婉儿", "郭子轩"];
+
+    // DOM 元素
+    const leadersTextarea = document.getElementById('leadersPool');
+    const membersTextarea = document.getElementById('membersPool');
+    const updateLeadersBtn = document.getElementById('updateLeadersBtn');
+    const updateMembersBtn = document.getElementById('updateMembersBtn');
+    const drawBtn = document.getElementById('drawBtn');
+    const leaderCountInput = document.getElementById('leaderCount');
+    const memberCountInput = document.getElementById('memberCount');
+    const activityNameInput = document.getElementById('activityName');
+    const activityTimeInput = document.getElementById('activityTime');
+    const resultCard = document.getElementById('resultCard');
+    const emptyState = document.getElementById('emptyState');
+    const sidebarErrorDiv = document.getElementById('sidebarError');
+
+    // 辅助函数：刷新文本框和输入框限制
+    function refreshTextareas() {
+        leadersTextarea.value = leadersList.join('\n');
+        membersTextarea.value = membersList.join('\n');
+        leaderCountInput.max = Math.min(3, leadersList.length);
+        memberCountInput.max = Math.min(10, membersList.length);
+        let lv = parseInt(leaderCountInput.value) || 1;
+        let mv = parseInt(memberCountInput.value) || 1;
+        if (lv > leaderCountInput.max) leaderCountInput.value = leaderCountInput.max;
+        if (mv > memberCountInput.max) memberCountInput.value = memberCountInput.max;
+        if (leaderCountInput.max < 1) leaderCountInput.max = 1;
+        if (memberCountInput.max < 1) memberCountInput.max = 1;
+    }
+
+    // 更新带队池
+    function updateLeaders() {
+        const raw = leadersTextarea.value;
+        const newList = raw.split(/\r?\n/).map(s => s.trim()).filter(s => s !== "");
+        if (newList.length === 0) {
+            sidebarErrorDiv.innerHTML = '<div class="error-msg">❌ 带队骨干池不能为空！</div>';
+            return;
+        }
+        leadersList = newList;
+        refreshTextareas();
+        sidebarErrorDiv.innerHTML = `<div class="success-msg">✅ 带队池已更新，共 ${leadersList.length} 人</div>`;
+        setTimeout(() => sidebarErrorDiv.innerHTML = '', 2000);
+    }
+
+    // 更新志愿者池
+    function updateMembers() {
+        const raw = membersTextarea.value;
+        const newList = raw.split(/\r?\n/).map(s => s.trim()).filter(s => s !== "");
+        if (newList.length === 0) {
+            sidebarErrorDiv.innerHTML = '<div class="error-msg">❌ 志愿者池不能为空！</div>';
+            return;
+        }
+        membersList = newList;
+        refreshTextareas();
+        sidebarErrorDiv.innerHTML = `<div class="success-msg">✅ 志愿者池已更新，共 ${membersList.length} 人</div>`;
+        setTimeout(() => sidebarErrorDiv.innerHTML = '', 2000);
+    }
+
+    // 随机不重复抽取
+    function randomSample(arr, count) {
+        if (count > arr.length) count = arr.length;
+        const shuffled = [...arr];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, count);
+    }
+
+    // 庆祝特效：飘浮 emoji + 卡片闪光
+    function celebrateEffect() {
+        // 卡片闪光
+        if (resultCard) {
+            resultCard.classList.add('celebrate-glow');
+            setTimeout(() => resultCard.classList.remove('celebrate-glow'), 800);
+        }
+        // 飘浮 emoji
+        const emojis = ['🎉', '✨', '🍁', '🎊', '🥳', '🎈', '🌟'];
+        for (let i = 0; i < 20; i++) {
+            const emoji = document.createElement('div');
+            emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.style.position = 'fixed';
+            emoji.style.left = Math.random() * window.innerWidth + 'px';
+            emoji.style.bottom = '-30px';
+            emoji.style.fontSize = (20 + Math.random() * 30) + 'px';
+            emoji.style.pointerEvents = 'none';
+            emoji.style.zIndex = '9999';
+            emoji.style.opacity = '1';
+            emoji.style.transition = 'all 1.2s ease-out';
+            document.body.appendChild(emoji);
+            const targetX = (Math.random() - 0.5) * 200;
+            setTimeout(() => {
+                emoji.style.transform = `translate(${targetX}px, -${300 + Math.random() * 200}px) rotate(${Math.random() * 360}deg)`;
+                emoji.style.opacity = '0';
+            }, 10);
+            setTimeout(() => emoji.remove(), 1300);
+        }
+        // 浏览器震动（可选）
+        if (navigator.vibrate) navigator.vibrate(100);
+    }
+
+    // 显示抽取结果
+    function showResult(result) {
+        const { leaders, members, activityName, activityTime, publisher, leaderCount, memberCount } = result;
+        // 指标
+        document.getElementById('metricsArea').innerHTML = `
+            <div><span style="font-size:1.6rem;font-weight:800;">${leaderCount}</span><br>👑 带队</div>
+            <div><span style="font-size:1.6rem;font-weight:800;">${memberCount}</span><br>🍁 志愿者</div>
+        `;
+        // 活动信息
+        document.getElementById('activityInfoArea').innerHTML = `
+            <i class="fas fa-flag-checkered"></i> <strong>${escapeHtml(activityName)}</strong> &nbsp;|&nbsp; 
+            <i class="far fa-calendar-alt"></i> ${escapeHtml(activityTime)} &nbsp;|&nbsp; 
+            <i class="fas fa-user-edit"></i> 发布: ${escapeHtml(publisher)}
+        `;
+        // 带队
+        const leadersDiv = document.getElementById('leadersResult');
+        leadersDiv.innerHTML = leaders.map(n => `<div class="leader-badge"><i class="fas fa-star-of-life"></i> ${escapeHtml(n)}</div>`).join('');
+        // 志愿者
+        const membersDiv = document.getElementById('membersResult');
+        membersDiv.innerHTML = members.map(n => `<div class="member-badge"><i class="fas fa-grin-tongue-squint"></i> ${escapeHtml(n)}</div>`).join('');
+
+        // 未抽中
+        const notLeaders = leadersList.filter(l => !leaders.includes(l));
+        const notMembers = membersList.filter(m => !members.includes(m));
+        let notHtml = '';
+        if (notLeaders.length) notHtml += `<p><i class="fas fa-user-friends"></i> 未带队骨干(${notLeaders.length})：${notLeaders.join('、')}</p>`;
+        if (notMembers.length) notHtml += `<p><i class="fas fa-hand-peace"></i> 未抽中志愿者(${notMembers.length})：${notMembers.join('、')}</p>`;
+        if (!notLeaders.length && !notMembers.length) notHtml = '<p>🎉 全阵容出击！所有志愿者都参与啦！</p>';
+        document.getElementById('notDrawnArea').innerHTML = notHtml;
+
+        // 文案
+        const announcement = `【馨枫青协·青年志愿行动】
+📌 活动：${activityName}
+📅 时间：${activityTime}
+👑 带队骨干：${leaders.join('、')}
+👥 青年志愿者：${members.join('、')}
+✨ 由 ${publisher} 随机抽取 · 青春活力出发 ✨`;
+        document.getElementById('announcementText').innerText = announcement;
+
+        // 显示卡片，隐藏空状态
+        resultCard.style.display = 'block';
+        emptyState.style.display = 'none';
+        resultCard.classList.add('result-card-animate');
+        setTimeout(() => resultCard.classList.remove('result-card-animate'), 600);
+
+        // 庆祝特效
+        celebrateEffect();
+
+        // 滚动到结果卡片
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;'));
+    }
+
+    // 抽取逻辑（稳定版，带互斥锁）
+    let isDrawing = false;
+    async function performDraw() {
+        if (isDrawing) return;
+        isDrawing = true;
+
+        // 同步池子数据
+        let tmpL = leadersTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(s => s);
+        if (tmpL.length) leadersList = tmpL;
+        let tmpM = membersTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(s => s);
+        if (tmpM.length) membersList = tmpM;
+        refreshTextareas();
+
+        let leaderNeed = parseInt(leaderCountInput.value) || 1;
+        let memberNeed = parseInt(memberCountInput.value) || 1;
+        const maxL = leadersList.length, maxM = membersList.length;
+        let errors = [];
+        if (maxL === 0) errors.push("带队骨干池为空");
+        if (maxM === 0) errors.push("志愿者池为空");
+        if (leaderNeed > maxL) errors.push(`带队抽取数 ${leaderNeed} > 骨干总数 ${maxL}`);
+        if (memberNeed > maxM) errors.push(`志愿者抽取数 ${memberNeed} > 志愿者总数 ${maxM}`);
+        if (errors.length) {
+            sidebarErrorDiv.innerHTML = `<div class="error-msg">❌ ${errors.join('；')}</div>`;
+            setTimeout(() => sidebarErrorDiv.innerHTML = '', 3000);
+            isDrawing = false;
+            return;
+        }
+
+        // 按钮锁定 + 转圈动画
+        const originalHTML = drawBtn.innerHTML;
+        drawBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> 抽取中...';
+        drawBtn.disabled = true;
+
+        // 短暂延迟，增强反馈
+        await new Promise(resolve => setTimeout(resolve, 350));
+
+        // 随机抽取
+        const selectedLeaders = randomSample(leadersList, leaderNeed);
+        const selectedMembers = randomSample(membersList, memberNeed);
+        const result = {
+            leaders: selectedLeaders,
+            members: selectedMembers,
+            activityName: activityNameInput.value.trim() || "青春公益行动",
+            activityTime: activityTimeInput.value.trim() || "近期活力出发",
+            publisher: "TcKing",
+            leaderCount: selectedLeaders.length,
+            memberCount: selectedMembers.length
+        };
+
+        // 显示结果（内部会播放庆祝特效）
+        showResult(result);
+
+        // 恢复按钮
+        drawBtn.innerHTML = originalHTML;
+        drawBtn.disabled = false;
+        sidebarErrorDiv.innerHTML = '';
+        isDrawing = false;
+    }
+
+    function clearResult() {
+        resultCard.style.display = 'none';
+        emptyState.style.display = 'block';
+    }
+
+    function copyAnnouncement() {
+        const text = document.getElementById('announcementText').innerText;
+        if (!text) return;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copyAnnouncementBtn');
+            const old = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> 已复制！';
+            setTimeout(() => btn.innerHTML = old, 1500);
+        }).catch(() => alert("手动复制"));
+    }
+
+    // 事件绑定
+    updateLeadersBtn.addEventListener('click', updateLeaders);
+    updateMembersBtn.addEventListener('click', updateMembers);
+    drawBtn.addEventListener('click', performDraw);
+    document.getElementById('clearResultBtn').addEventListener('click', clearResult);
+    document.getElementById('copyAnnouncementBtn').addEventListener('click', copyAnnouncement);
+    leaderCountInput.addEventListener('change', refreshTextareas);
+    memberCountInput.addEventListener('change', refreshTextareas);
+
+    // 初始化
+    refreshTextareas();
+    emptyState.style.display = 'block';
+    resultCard.style.display = 'none';
+</script>
+</body>
+</html>
